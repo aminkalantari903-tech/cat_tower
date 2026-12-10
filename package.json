@@ -8,11 +8,17 @@
     "start": "node tools/serve.mjs 3000 .",
     "assets": "python3 tools/extract-assets.py && python3 tools/build-page.py && python3 tools/build-sw.py",
     "sw": "python3 tools/build-sw.py",
+    "build:web": "node tools/build-web.mjs",
     "page": "FORCE_PAGE=1 python3 tools/build-page.py",
     "icons": "python3 tools/make-icons.py",
     "test:offline": "node tools/smoke-test.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.2"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
   }
 }

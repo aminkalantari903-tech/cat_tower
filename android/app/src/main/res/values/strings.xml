@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pishi-ro-Pishi</string>
+    <string name="title_activity_main">Pishi-ro-Pishi</string>
+    <string name="package_name">com.pishiro.pishi</string>
+    <string name="custom_url_scheme">com.pishiro.pishi</string>
+</resources>
