@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2c2a5a">
+<title>پیشی‌روپیشی — نسخه سه‌بعدی کاغذی</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="wrap"><div id="frame">
+<canvas id="game"></canvas>
+<div class="vignette ovl"></div>
+<div class="grain ovl"></div>
+<div id="dark" class="ovl"></div>
+<div id="flash" class="ovl"></div>
+<div id="fx"></div>
+
+<div id="hud" class="ui">
+  <div class="hudTop">
+    <div class="plaque"><span class="lab"><i class="coinIco"></i>سکه</span><b id="coinHud">۰</b></div>
+    <div class="plaque main"><span class="lab">پیشی</span><b id="score">۰</b></div>
+    <div class="plaque"><span class="lab">رکورد</span><b id="best">۰</b></div>
+  </div>
+  <div id="timerBar" class="timerBar"><div class="track"><div id="timerFill" class="fill"></div></div></div>
+  <div id="modeLabel" class="modeLabel">بی‌نهایت</div>
+  <div id="nextTag" class="nextTag"></div>
+  <div id="windTag" class="windTag">باد می‌وزد</div>
+  <div id="milestone" class="milestone"></div>
+  <div id="msg" class="msg"></div>
+  <div id="combo" class="combo"></div>
+  <div id="hint" class="hint">لمس کن، پیشی رو بنداز!</div>
+  <div id="tut" class="tut"><div id="tutText"></div><div id="tutDots" class="tutDots"></div></div>
+  <div class="iconCol">
+    <button id="pauseBtn" class="iconBtn" aria-label="مکث"><img data-src="ui_pause" alt=""></button>
+    <button id="muteBtn" class="iconBtn" aria-label="صدا"><img data-src="ui_sound" alt=""></button>
+  </div>
+  <div id="countdown" class="countdown"><span></span></div>
+</div>
+<div id="achieve" class="achieve"><img id="achImg" alt=""><span id="achText"></span></div>
+
+<div id="loading" class="screen">
+  <div class="loadBox">
+    <div style="font:26px Lalezar,Vazirmatn">پیشی‌روپیشی</div>
+    <div class="loadBar"><i id="loadFill"></i></div>
+    <div id="loadText">در حال آماده‌سازی…</div>
+  </div>
+</div>
+
+<div id="start" class="screen">
+  <div class="titleWrap">
+    <div class="title">پیشی<span>رو</span>پیشی</div>
+    <div class="tagline">برج گربه‌های کاغذی محله</div>
+  </div>
+  <div class="panel menuPanel">
+    <div class="chips">
+      <button class="chip" data-mode="endless">بی‌نهایت</button>
+      <button class="chip" data-mode="timed">۶۰ ثانیه</button>
+      <button class="chip" data-mode="daily">چالش روزانه</button>
+    </div>
+    <div id="cityRow" class="cityRow"></div>
+    <div class="yaldaRow"><span>حالت شب یلدا</span><img id="yaldaSwitch" class="toggle" data-src="ui_toggle" alt=""></div>
+    <div class="row">
+      <button id="shopBtn" class="btn sec small">کمد پیشی</button>
+      <button id="badgeBtn" class="btn sec small">دفتر نشان‌ها</button>
+    </div>
+    <div class="missions">
+      <div class="mTitle">مأموریت‌های امروز</div>
+      <div id="missionList"></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <button id="playBtn" class="btn primary big">بزن بریم</button>
+</div>
+
+<div id="end" class="screen dim">
+  <div class="panel endPanel">
+    <img id="endPeek" class="peek" data-src="peek_scared" alt="">
+    <div id="newBest" class="ribbon">رکورد تازه!</div>
+    <div id="endTitle" class="pTitle">برج ریخت</div>
+    <div id="endScore" class="bigNum">۰</div>
+    <div id="endText" class="sub"></div>
+    <div class="reward"><i class="coinIco"></i>جایزه این دور: <b id="rewardCoins">۰</b> سکه</div>
+    <div class="row"><button id="againBtn" class="btn primary">دوباره</button></div>
+    <div class="row"><button id="homeBtn1" class="btn sec small">صفحه اول</button></div>
+  </div>
+</div>
+
+<div id="pause" class="screen dim">
+  <div class="panel endPanel">
+    <img class="peek sleep" data-src="peek_sleep" alt="">
+    <div class="pTitle">مکث</div>
+    <div class="pauseStats">
+      <div><b id="pauseScore">۰</b><span>پیشی</span></div>
+      <div><b id="pauseBest">۰</b><span>رکورد</span></div>
+    </div>
+    <div class="row"><button id="resumeBtn" class="btn primary">ادامه بازی</button></div>
+    <div class="row"><button id="homeBtn2" class="btn sec small">خروج به منو</button></div>
+  </div>
+</div>
+
+<div id="shop" class="screen dim">
+  <div class="panel subPanel">
+    <div class="shopHeader">
+      <div class="pTitle" style="font-size:32px;margin:0">کمد پیشی</div>
+      <div class="coinPill"><i class="coinIco"></i><span id="shopCoins">۰</span></div>
+    </div>
+    <div id="shopGrid" class="grid2"></div>
+    <div class="row"><button id="shopBack" class="btn sec small">بازگشت</button></div>
+  </div>
+</div>
+
+<div id="badges" class="screen dim">
+  <div class="panel subPanel">
+    <div class="pTitle" style="font-size:32px">دفتر نشان‌ها</div>
+    <div id="badgeGrid" class="grid2"></div>
+    <div class="row"><button id="badgeBack" class="btn sec small">بازگشت</button></div>
+  </div>
+</div>
+</div></div>
+
+<script type="module" src="src/main.js"></script>
+
+</body>
+</html>

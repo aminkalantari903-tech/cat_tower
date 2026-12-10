@@ -1,0 +1,18 @@
+{
+  "name": "pishi-ro-pishi",
+  "version": "1.1.0",
+  "private": true,
+  "description": "پیشی‌روپیشی — بازی برج گربه‌های کاغذی، نسخه آفلاین",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs 3000 .",
+    "assets": "python3 tools/extract-assets.py && python3 tools/build-page.py && python3 tools/build-sw.py",
+    "sw": "python3 tools/build-sw.py",
+    "page": "FORCE_PAGE=1 python3 tools/build-page.py",
+    "icons": "python3 tools/make-icons.py",
+    "test:offline": "node tools/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

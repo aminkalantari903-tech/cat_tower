@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>cat sheet</title>
+<style>
+body{margin:0;background:#efeee9;font-family:sans-serif}
+h3{margin:10px 16px 0;font-size:14px;color:#333}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px}
+.cell{background:#f3f2ee;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.cell img{width:100%;display:block}
+.row{display:flex;gap:8px;padding:8px 16px}
+.row canvas{height:150px;background:#f3f2ee;border-radius:8px}
+</style></head><body>
+<h3>۱۲۰ گربه بازی</h3><div class="grid" id="g"></div>
+<h3>بزرگ</h3><div class="row" id="b"></div>
+<h3>حالت‌های چهره</h3><div class="row" id="r"></div>
+<script type="module">
+import { catCanvas, faceCanvas, FACE_RECT } from '../src/catart.js';
+const ids=['zafaroon','doodi','zoolbia','pashmak','ghand','kashk','zoghal','abr','narangi','tooska','khorma','banafsheh'];
+const g=document.getElementById('g');
+function compose(id,mode){
+  const cv=catCanvas(id),c=cv.getContext('2d');
+  c.drawImage(faceCanvas(id,mode),Math.round(FACE_RECT[0]*cv.width),Math.round(FACE_RECT[1]*cv.height));
+  return cv;
+}
+for(const id of ids){
+  const cell=document.createElement('div');cell.className='cell';
+  const im=new Image();im.src=compose(id,'base').toDataURL();cell.appendChild(im);
+  cell.title=id;g.appendChild(cell);
+}
+for(const id of ['zafaroon','pashmak','khorma']){
+  const cv=compose(id,'base');cv.style.height='300px';cv.style.width='auto';
+  document.getElementById('b').appendChild(cv);
+}
+for(const m of ['base','blink','happy','oof','scared','half','slit']){
+  const cv=compose('zafaroon',m);cv.style.height='150px';cv.style.width='auto';
+  document.getElementById('r').appendChild(cv);
+}
+</script></body></html>
