@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -30,7 +32,32 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd android
+          ./gradlew assembleRelease > /tmp/gradle.log 2>&1
+          echo "EXITCODE=$?" >> /tmp/gradle.log
+          cat /tmp/gradle.log
+        continue-on-error: true
 
-      - run: echo "sdk ok"
+      - name: Publish gradle log to repo
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          B64=$(base64 -w0 /tmp/gradle.log)
+          SHA=$(curl -s -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/contents/debug/gradle-log.txt" | python3 -c "import sys,json; print(json.load(sys.stdin).get('sha',''))")
+          if [ -n "$SHA" ]; then
+            PAYLOAD="{\"message\":\"debug gradle log\",\"content\":\"$B64\",\"sha\":\"$SHA\"}"
+          else
+            PAYLOAD="{\"message\":\"debug gradle log\",\"content\":\"$B64\"}"
+          fi
+          curl -s -X PUT -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" -d "$PAYLOAD" "https://api.github.com/repos/${{ github.repository }}/contents/debug/gradle-log.txt"
+
+      - name: Fail if build failed
+        run: |
+          if grep -q "EXITCODE=0" /tmp/gradle.log; then echo "build ok"; else exit 1; fi
