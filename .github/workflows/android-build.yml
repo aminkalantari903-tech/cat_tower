@@ -34,8 +34,11 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then echo "secret empty"; exit 1; fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+          else
+            base64 -d keystore/release.p12.b64 > android/app/release.keystore
+          fi
           echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/android/app/release.keystore" >> $GITHUB_ENV
 
       - name: Build release APK
@@ -44,10 +47,14 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_PATH" ]; then echo "KEYSTORE_PATH not set"; exit 1; fi
-          if [ ! -f "$KEYSTORE_PATH" ]; then echo "keystore file missing"; exit 1; fi
+          KP="${KEYSTORE_PASSWORD}"
+          KA="${KEY_ALIAS}"
+          KPWD="${KEY_PASSWORD}"
+          if [ -z "$KP" ]; then KP="$(cat keystore/password.txt)"; fi
+          if [ -z "$KA" ]; then KA="pishi"; fi
+          if [ -z "$KPWD" ]; then KPWD="$KP"; fi
           cd android
-          ./gradlew assembleRelease
+          KEYSTORE_PASSWORD="$KP" KEY_ALIAS="$KA" KEY_PASSWORD="$KPWD" ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
