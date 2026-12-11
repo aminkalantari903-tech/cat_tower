@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -25,17 +27,25 @@ jobs:
       - name: Sync Capacitor
         run: |
           set -o pipefail
-          npx cap sync android 2>&1 | tee /tmp/sync.log
-          echo "EXITCODE=${PIPESTATUS[0]}" | tee -a /tmp/sync.log
+          npx cap sync android > /tmp/sync.log 2>&1
+          echo "EXITCODE=$?" >> /tmp/sync.log
+          cat /tmp/sync.log
         continue-on-error: true
 
-      - name: Upload sync log
+      - name: Publish sync log to repo
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: sync-log
-          path: /tmp/sync.log
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          B64=$(base64 -w0 /tmp/sync.log)
+          SHA=$(curl -s -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/contents/debug/sync-log.txt" | python3 -c "import sys,json; print(json.load(sys.stdin).get('sha',''))")
+          if [ -n "$SHA" ]; then
+            PAYLOAD="{\"message\":\"debug sync log\",\"content\":\"$B64\",\"sha\":\"$SHA\"}"
+          else
+            PAYLOAD="{\"message\":\"debug sync log\",\"content\":\"$B64\"}"
+          fi
+          curl -s -X PUT -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" -d "$PAYLOAD" "https://api.github.com/repos/${{ github.repository }}/contents/debug/sync-log.txt"
 
       - name: Fail if sync failed
         run: |
-          if grep -q "EXITCODE=0" /tmp/sync.log; then echo "sync ok"; else cat /tmp/sync.log; exit 1; fi
+          if grep -q "EXITCODE=0" /tmp/sync.log; then echo "sync ok"; else exit 1; fi
