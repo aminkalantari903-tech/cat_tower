@@ -30,4 +30,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - run: echo "java ok"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - run: echo "sdk ok"
