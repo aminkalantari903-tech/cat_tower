@@ -23,6 +23,19 @@ jobs:
         run: npm run build:web
 
       - name: Sync Capacitor
-        run: npx cap sync android
+        run: |
+          set -o pipefail
+          npx cap sync android 2>&1 | tee /tmp/sync.log
+          echo "EXITCODE=${PIPESTATUS[0]}" | tee -a /tmp/sync.log
+        continue-on-error: true
 
-      - run: echo "done"
+      - name: Upload sync log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-log
+          path: /tmp/sync.log
+
+      - name: Fail if sync failed
+        run: |
+          if grep -q "EXITCODE=0" /tmp/sync.log; then echo "sync ok"; else cat /tmp/sync.log; exit 1; fi
